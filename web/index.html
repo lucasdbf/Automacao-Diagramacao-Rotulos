@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imposição de rótulos</title>
+<meta name="theme-color" content="#16191F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-estado="vazio">
+
+<header class="topo">
+  <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7" stroke="currentColor" stroke-width="1.6"/></svg>
+  <h1>Imposição de rótulos</h1>
+  <nav class="abas" aria-label="Seções">
+    <button type="button" data-aba="diag" aria-current="page">Diagramação</button>
+    <button type="button" data-aba="orc">Orçamento</button>
+    <button type="button" data-aba="cfg">Configurações</button>
+  </nav>
+  <span class="folha-info">Folha <b>330 × 483</b> mm</span>
+</header>
+
+<main class="app" id="v-diag">
+  <form id="form" class="rail" autocomplete="off" novalidate>
+
+    <section>
+      <h2>Rótulo</h2>
+      <label class="alvo" id="alvo" for="rotulo">
+        <input type="file" id="rotulo" name="rotulo" accept=".pdf,.eps,application/pdf,application/postscript">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="anel" cx="60" cy="60" r="30"/>
+          <circle class="miolo" cx="60" cy="60" r="7"/>
+          <path class="cruz" d="M60 6v38M60 76v38M6 60h38M76 60h38"/>
+          <path class="cantos" d="M10 26V10h16M94 10h16v16M110 94v16H94M26 110H10V94"/>
+        </svg>
+        <span class="alvo-texto">
+          <strong id="alvo-titulo">Solte o PDF ou EPS aqui</strong>
+          <span id="alvo-sub">ou clique para escolher</span>
+        </span>
+      </label>
+      <div class="par tam">
+        <div class="campo">
+          <label for="largura">Largura</label>
+          <span class="num"><input id="largura" name="largura" type="number" inputmode="decimal" min="1" max="320" step="0.1" placeholder="original"><i>mm</i></span>
+        </div>
+        <div class="campo">
+          <label for="altura">Altura</label>
+          <span class="num"><input id="altura" name="altura" type="number" inputmode="decimal" min="1" max="320" step="0.1" placeholder="original"><i>mm</i></span>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="prop" checked> Manter a proporção</label>
+      <p class="dica" id="tam-dica">Deixe vazio para usar o tamanho do arquivo. <button type="button" class="link" id="tam-reset" hidden>Voltar ao original</button></p>
+    </section>
+
+    <section>
+      <h2>Corte</h2>
+      <div class="campo">
+        <label for="offset">Distância do corte</label>
+        <span class="num"><input id="offset" name="offset" type="number" inputmode="decimal" min="-20" max="20" step="0.1" value="1.5"><i>mm</i></span>
+        <p class="dica">Quanto a linha fica além da arte. 0 cola o corte na arte. Negativo corta para dentro, para arte que já tem sangria.</p>
+      </div>
+      <div class="par">
+        <div class="campo">
+          <label for="gutter">Entre colunas</label>
+          <span class="num"><input id="gutter" name="gutter" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="1"><i>mm</i></span>
+        </div>
+        <div class="campo">
+          <label for="gutter_y">Entre linhas</label>
+          <span class="num"><input id="gutter_y" name="gutter_y" type="number" inputmode="decimal" min="0" max="20" step="0.1" placeholder="igual"><i>mm</i></span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Disposição</h2>
+      <fieldset class="seg" role="radiogroup" aria-label="Rotação">
+        <legend>Rotação</legend>
+        <label><input type="radio" name="rot" value="auto" checked><span>Auto</span></label>
+        <label><input type="radio" name="rot" value="0"><span>0°</span></label>
+        <label><input type="radio" name="rot" value="90"><span>90°</span></label>
+        <label><input type="radio" name="rot" value="-90"><span>−90°</span></label>
+      </fieldset>
+      <fieldset class="seg" role="radiogroup" aria-label="Grade">
+        <legend>Grade medida pela</legend>
+        <label><input type="radio" name="caixa" value="false" checked><span>Silhueta</span></label>
+        <label><input type="radio" name="caixa" value="true"><span>Prancheta</span></label>
+      </fieldset>
+      <p class="dica">Silhueta encaixa o contorno da arte e cabe mais rótulos. Prancheta usa o retângulo do arquivo.</p>
+    </section>
+
+    <section>
+      <h2>Qualidade</h2>
+      <div class="campo">
+        <label for="dpi">Resolução do contorno</label>
+        <select id="dpi" name="dpi">
+          <option value="300">300 dpi · rápido</option>
+          <option value="600" selected>600 dpi · padrão</option>
+          <option value="1200">1200 dpi · preciso, mais lento</option>
+        </select>
+      </div>
+    </section>
+
+    <section>
+      <h2>Gabarito</h2>
+      <p class="gab"><span id="gab-nome">gabarito.svg (padrão)</span>
+        <label class="link" for="gabarito">trocar</label>
+        <input type="file" id="gabarito" name="gabarito" accept=".svg,image/svg+xml" hidden>
+        <button type="button" class="link" id="gab-reset" hidden>usar o padrão</button>
+      </p>
+    </section>
+
+    <div class="gerar-bloco">
+      <button type="submit" class="btn tinta" id="gerar" disabled>
+        <span class="rot-gerar">Gerar diagramação</span>
+        <span class="rot-gerando">Gerando…</span>
+      </button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="mesa" aria-label="Prévia da folha">
+    <div class="barra">
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" data-z="1" aria-pressed="true">Ajustar</button>
+        <button type="button" data-z="2" aria-pressed="false">2×</button>
+        <button type="button" data-z="4" aria-pressed="false">4×</button>
+      </div>
+      <label class="zoom-livre">Zoom
+        <input type="range" id="zoom-r" min="100" max="600" step="10" value="100" aria-label="Zoom em porcentagem">
+        <span class="num"><input type="number" id="zoom-n" min="100" max="600" step="10" value="100" aria-label="Zoom em porcentagem"><i>%</i></span>
+      </label>
+      <span class="selo" id="selo"></span>
+    </div>
+
+    <div class="palco" id="palco">
+      <div class="folha-wrap" id="wrap">
+        <div class="regua topo-r" id="r-x" aria-hidden="true"></div>
+        <div class="regua lado-r" id="r-y" aria-hidden="true"></div>
+        <div class="folha" id="folha">
+          <img id="img" alt="Folha com os rótulos diagramados e as linhas de corte em magenta" src="/api/gabarito.svg" draggable="false">
+          <div class="vazio-msg" id="vazio-msg"><p>A folha aparece aqui.</p><p>Solte um rótulo e gere a diagramação.</p></div>
+          <div class="carregando" id="carregando" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prova" id="prova" hidden>
+      <dl>
+        <div class="dest"><dt>Rótulos na folha</dt><dd id="p-n">—</dd><small id="p-grade"></small></div>
+        <div><dt>Prancheta</dt><dd id="p-rot-mm"></dd></div>
+        <div><dt>Contorno de corte</dt><dd id="p-cont"></dd></div>
+        <div><dt>Bloco</dt><dd id="p-bloco"></dd></div>
+        <div><dt>Aproveitamento</dt><dd id="p-aprov"></dd><small>caixas · área real</small></div>
+      </dl>
+      <div class="acoes">
+        <button type="button" class="btn claro" id="descartar">Descartar</button>
+        <a class="btn corte" id="baixar" href="#" aria-disabled="true">Aprovar e baixar PDF</a>
+        <a class="btn claro" id="baixar-ai" href="#" aria-disabled="true" title="O mesmo PDF com extensão .ai, para abrir no Illustrator">Baixar .ai</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main class="app" id="v-orc" hidden>
+  <form id="f-orc" class="rail" autocomplete="off" novalidate>
+    <section>
+      <h2>Papel</h2>
+      <div class="campo">
+        <label for="o-papel">Tipo de papel</label>
+        <select id="o-papel"></select>
+      </div>
+    </section>
+    <section>
+      <h2>Rótulo</h2>
+      <div class="par">
+        <div class="campo"><label for="o-larg">Largura</label>
+          <span class="num"><input id="o-larg" type="number" inputmode="decimal" min="0.1" step="0.1"><i>mm</i></span></div>
+        <div class="campo"><label for="o-alt">Altura</label>
+          <span class="num"><input id="o-alt" type="number" inputmode="decimal" min="0.1" step="0.1"><i>mm</i></span></div>
+      </div>
+      <p class="dica"><button type="button" class="link" id="o-usar" disabled>Importar da diagramação</button> <span id="o-usar-dica">Solte um PDF na aba Diagramação para habilitar.</span></p>
+      <label class="chk" id="o-pf-bloco" hidden><input type="checkbox" id="o-pf" checked> <span id="o-pf-txt"></span></label>
+      <div class="campo" style="margin-top:12px">
+        <label for="o-esp">Espaço entre rótulos</label>
+        <span class="num"><input id="o-esp" type="number" inputmode="decimal" min="0" step="0.1" value="0"><i>mm</i></span>
+      </div>
+      <div class="campo">
+        <label for="o-qtd">Quantidade de rótulos</label>
+        <input id="o-qtd" type="number" inputmode="numeric" min="1" step="1" class="solo">
+      </div>
+    </section>
+    <p class="status" id="o-status" role="status" aria-live="polite"></p>
+  </form>
+  <section class="mesa orc-mesa" aria-label="Orçamento">
+    <div class="orc-vazio" id="o-vazio"><p>O orçamento aparece aqui.</p><p>Escolha o papel e informe as medidas e a quantidade.</p></div>
+    <article class="orc" id="o-res" hidden>
+      <header><h3>Orçamento de rótulos</h3><time id="o-data"></time></header>
+      <p class="orc-total"><small>Total</small><b id="o-total"></b><span id="o-unit"></span></p>
+      <dl>
+        <div><dt>Papel</dt><dd id="o-r-papel"></dd></div>
+        <div><dt>Rótulo</dt><dd id="o-r-rot"></dd></div>
+        <div><dt>Quantidade</dt><dd id="o-r-qtd"></dd></div>
+        <div><dt>Folha</dt><dd id="o-r-folha"></dd></div>
+        <div><dt>Rótulos por folha</dt><dd id="o-r-pf"></dd></div>
+        <div><dt>Folhas necessárias</dt><dd id="o-r-folhas"></dd></div>
+        <div><dt>Preço por folha</dt><dd id="o-r-pp"></dd></div>
+        <div><dt>Subtotal das folhas</dt><dd id="o-r-sub"></dd></div>
+        <div><dt>Taxa fixa</dt><dd id="o-r-taxa"></dd></div>
+      </dl>
+      <div class="acoes no-print"><button type="button" class="btn tinta" id="o-imprimir">Imprimir orçamento</button></div>
+    </article>
+  </section>
+</main>
+
+<main class="cfg" id="v-cfg" hidden>
+  <form id="f-cfg" autocomplete="off" novalidate>
+    <h2>Preço das folhas</h2>
+    <p class="dica">Preço de cada folha em reais. Os números do topo são o limite de folhas de cada faixa. A faixa vale para todas as folhas do pedido: 120 folhas pagam o preço da faixa até 200 em todas elas.</p>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead id="c-cab"></thead>
+        <tbody id="c-corpo"></tbody>
+      </table>
+    </div>
+    <h2>Folha e taxa</h2>
+    <div class="par tres">
+      <div class="campo"><label for="c-fw">Largura da folha</label><span class="num"><input id="c-fw" type="number" min="1" step="0.1"><i>mm</i></span></div>
+      <div class="campo"><label for="c-fh">Altura da folha</label><span class="num"><input id="c-fh" type="number" min="1" step="0.1"><i>mm</i></span></div>
+      <div class="campo"><label for="c-taxa">Taxa fixa por pedido</label><span class="num"><input id="c-taxa" type="number" min="0" step="0.01"><i>R$</i></span></div>
+    </div>
+    <div class="acoes cfg-acoes">
+      <button type="submit" class="btn tinta" id="c-salvar">Salvar configurações</button>
+      <button type="button" class="btn claro" id="c-padrao">Restaurar valores originais</button>
+      <p class="status" id="c-status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</main>
+
+<script src="app.js"></script>
+<script src="orcamento.js"></script>
+</body>
+</html>
